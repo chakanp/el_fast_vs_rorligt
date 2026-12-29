@@ -1,0 +1,32 @@
+reset_periods:
+  name: Nollställ perioder
+  description: Nollställer sparade diff-värden (och eventuellt dagens kostnader) för valda perioder.
+  fields:
+    periods:
+      name: Perioder
+      description: Vilka perioder som ska nollställas. Lämna tomt eller välj "all" för att nollställa alla.
+      required: false
+      default: ["all"]
+      selector:
+        select:
+          multiple: true
+          options:
+            - label: "Alla perioder"
+              value: "all"
+            - label: "Timme"
+              value: "hour"
+            - label: "Dag"
+              value: "day"
+            - label: "Vecka"
+              value: "week"
+            - label: "Månad"
+              value: "month"
+            - label: "År"
+              value: "year"
+    reset_last_kwh:
+      name: Nollställ mätarreferens (last_kwh)
+      description: Sätt last_kwh till nuvarande mätarställning så nästa kvart börjar från 0 i delta.
+      required: false
+      default: false
+      selector:
+        boolean:

@@ -1,0 +1,25 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Fast vs Rörligt Elpris",
+        "description": "Välj förbrukningssensor, Nordpool-sensor och ditt fasta elpris.",
+        "data": {
+          "consumption_entity": "Ackumulerad förbrukningssensor",
+          "nordpool_entity": "Nordpool-sensor (med today-lista)",
+          "fixed_price": "Fast elpris (SEK/kWh)"
+        }
+      }
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Ändra fast elpris",
+        "data": {
+          "fixed_price": "Fast elpris (SEK/kWh)"
+        }
+      }
+    }
+  }
+}

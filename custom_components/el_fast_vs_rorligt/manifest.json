@@ -1,0 +1,10 @@
+{
+  "domain": "el_fast_vs_rorligt",
+  "name": "Fast vs Rörligt Elpris",
+  "config_flow": true,
+  "version": "0.2.0",
+  "documentation": "https://example.com",
+  "requirements": [],
+  "codeowners": [],
+  "iot_class": "calculated"
+}
