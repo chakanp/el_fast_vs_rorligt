@@ -1,0 +1,25 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Fixed vs Variable Electricity Price",
+        "description": "Select the consumption sensor, Nord Pool sensor, and your fixed electricity price.",
+        "data": {
+          "consumption_entity": "Accumulated consumption sensor",
+          "nordpool_entity": "Nord Pool sensor (with today list)",
+          "fixed_price": "Fixed electricity price (SEK/kWh)"
+        }
+      }
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Change fixed electricity price",
+        "data": {
+          "fixed_price": "Fixed electricity price (SEK/kWh)"
+        }
+      }
+    }
+  }
+}

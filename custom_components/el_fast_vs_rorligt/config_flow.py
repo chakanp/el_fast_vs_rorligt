@@ -30,7 +30,9 @@ class ConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
                 vol.Required(CONF_NORDPOOL_ENTITY): selector.EntitySelector(
                     selector.EntitySelectorConfig(domain="sensor")
                 ),
-                vol.Required(CONF_FIXED_PRICE, default=DEFAULT_FIXED_PRICE): selector.NumberSelector(
+                vol.Required(
+                    CONF_FIXED_PRICE, default=DEFAULT_FIXED_PRICE
+                ): selector.NumberSelector(
                     selector.NumberSelectorConfig(
                         min=0,
                         max=20,
@@ -46,13 +48,10 @@ class ConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
     @staticmethod
     @callback
     def async_get_options_flow(config_entry: config_entries.ConfigEntry):
-        return OptionsFlow(config_entry)
+        return OptionsFlow()
 
 
 class OptionsFlow(config_entries.OptionsFlow):
-    def __init__(self, config_entry: config_entries.ConfigEntry) -> None:
-        self.config_entry = config_entry
-
     async def async_step_init(self, user_input: dict[str, Any] | None = None):
         if user_input is not None:
             return self.async_create_entry(title="", data=user_input)
@@ -64,7 +63,9 @@ class OptionsFlow(config_entries.OptionsFlow):
 
         schema = vol.Schema(
             {
-                vol.Required(CONF_FIXED_PRICE, default=current_fixed_price): selector.NumberSelector(
+                vol.Required(
+                    CONF_FIXED_PRICE, default=current_fixed_price
+                ): selector.NumberSelector(
                     selector.NumberSelectorConfig(
                         min=0,
                         max=20,

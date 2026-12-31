@@ -26,7 +26,7 @@ RESET_SCHEMA = vol.Schema(
 async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     coordinator = ElDiffCoordinator(hass, entry)
     await coordinator.async_load_storage()
-
+    await coordinator.async_request_refresh()
     hass.data.setdefault(DOMAIN, {})[entry.entry_id] = coordinator
 
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
@@ -36,6 +36,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     entry.async_on_unload(entry.add_update_listener(_async_update_listener))
 
     if not hass.services.has_service(DOMAIN, SERVICE_RESET_PERIODS):
+
         async def _handle_reset_periods(call: ServiceCall) -> None:
             periods = call.data.get("periods", ["all"])
             reset_last_kwh = call.data.get("reset_last_kwh", False)
@@ -62,6 +63,8 @@ async def async_unload_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     unload_ok = await hass.config_entries.async_unload_platforms(entry, PLATFORMS)
     if unload_ok:
         hass.data[DOMAIN].pop(entry.entry_id, None)
-        if not hass.data[DOMAIN] and hass.services.has_service(DOMAIN, SERVICE_RESET_PERIODS):
+        if not hass.data[DOMAIN] and hass.services.has_service(
+            DOMAIN, SERVICE_RESET_PERIODS
+        ):
             hass.services.async_remove(DOMAIN, SERVICE_RESET_PERIODS)
     return unload_ok

@@ -82,12 +82,14 @@ async def async_setup_entry(
 ) -> None:
     coordinator: ElDiffCoordinator = hass.data[DOMAIN][entry.entry_id]
     entities: list[SensorEntity] = [
-        ElDiffPeriodSensor(coordinator, entry, desc) for desc in DIFF_SENSOR_DESCRIPTIONS
+        ElDiffPeriodSensor(coordinator, entry, desc)
+        for desc in DIFF_SENSOR_DESCRIPTIONS
     ]
     entities.extend(
         ElDailyCostSensor(coordinator, entry, desc) for desc in COST_SENSOR_DESCRIPTIONS
     )
     entities.append(ElFixedPriceSensor(coordinator, entry))
+    entities.append(ElCurrentQuarterPriceSensor(coordinator, entry))
     async_add_entities(entities)
 
 
@@ -173,3 +175,20 @@ class ElFixedPriceSensor(CoordinatorEntity[ElDiffCoordinator], SensorEntity):
     @property
     def native_value(self) -> float:
         return self.coordinator.fixed_price
+
+
+class ElCurrentQuarterPriceSensor(CoordinatorEntity[ElDiffCoordinator], SensorEntity):
+    _attr_native_unit_of_measurement = "SEK/kWh"
+    _attr_state_class = SensorStateClass.MEASUREMENT
+    _attr_has_entity_name = True
+    _attr_name = "Nuvarande kvarts elpris"
+    _attr_icon = "mdi:flash-outline"
+
+    def __init__(self, coordinator: ElDiffCoordinator, entry: ConfigEntry) -> None:
+        super().__init__(coordinator)
+        self._attr_unique_id = f"{entry.entry_id}_current_quarter_price"
+
+    @property
+    def native_value(self) -> float | None:
+        val = self.coordinator.state_data.get("current_quarter_price")
+        return round(float(val), 4) if val is not None else None

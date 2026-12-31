@@ -92,22 +92,38 @@ class ElDiffCoordinator(DataUpdateCoordinator[dict]):
             "year": now.strftime("%Y"),
         }
 
+    @staticmethod
+    def _normalize_price_to_sek(price: float, attrs: dict) -> float:
+        """Konvertera Nordpool-pris till SEK/kWh om det rapporteras i öre."""
+        unit = str(attrs.get("unit") or attrs.get("unit_of_measurement") or "").lower()
+        if "öre" in unit or "ore" in unit:
+            return price / 100.0
+        if "sek" in unit or "kr" in unit:
+            return price
+        # Fallback om enhet saknas i attributen
+        if price > 20.0:
+            return price / 100.0
+        return price
+
     def _get_quarter_price(self, now: datetime) -> float | None:
         entity_id = self.entry.data[CONF_NORDPOOL_ENTITY]
         state = self.hass.states.get(entity_id)
         if state is None:
             return None
 
-        today_list = state.attributes.get("today")
+        attrs = state.attributes or {}
+        today_list = attrs.get("today")
         idx = (now.hour * 4) + (now.minute // 15)
         if isinstance(today_list, list) and len(today_list) > idx and today_list[idx] is not None:
             try:
-                return float(today_list[idx])
+                raw_price = float(today_list[idx])
+                return self._normalize_price_to_sek(raw_price, attrs)
             except (ValueError, TypeError):
                 pass
 
         try:
-            return float(state.state)
+            raw_price = float(state.state)
+            return self._normalize_price_to_sek(raw_price, attrs)
         except (ValueError, TypeError):
             return None
 
